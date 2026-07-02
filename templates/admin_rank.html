@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>长沙中考 · 院校位次数据管理后台</title>
+<style>
+  :root {
+    --primary: #1d4ed8;
+    --success: #16a34a;
+    --warning: #d97706;
+    --danger: #dc2626;
+    --bg: #f8fafc;
+    --card: #ffffff;
+    --border: #e2e8f0;
+    --text: #1e293b;
+    --text-light: #64748b;
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, "PingFang SC", sans-serif; background: var(--bg); color: var(--text); }
+  .container { max-width: 1100px; margin: 0 auto; padding: 24px 16px; }
+
+  header {
+    background: linear-gradient(135deg, #1e3a8a, #1e40af);
+    color: white; padding: 24px;
+    border-radius: 0 0 var(--radius) var(--radius);
+    margin-bottom: 24px;
+  }
+  header h1 { font-size: 1.4rem; font-weight: 700; }
+  header p { opacity: 0.8; font-size: 0.85rem; margin-top: 4px; }
+
+  .card {
+    background: var(--card); border-radius: var(--radius);
+    border: 1px solid var(--border); padding: 22px; margin-bottom: 16px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  }
+  .card-title { font-size: 1rem; font-weight: 600; margin-bottom: 16px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 600px) { .form-grid { grid-template-columns: 1fr; } }
+  .form-group { margin-bottom: 12px; }
+  .form-group label { display: block; font-weight: 500; margin-bottom: 4px; font-size: 0.85rem; }
+  .form-group input, .form-group select { width: 100%; padding: 9px 13px; border: 1.5px solid var(--border); border-radius: 8px; font-size: 0.95rem; font-family: inherit; }
+  .form-group input:focus { outline: none; border-color: var(--primary-light); }
+  .form-hint { font-size: 0.74rem; color: var(--text-light); margin-top: 3px; }
+
+  .btn { padding: 9px 20px; border-radius: 8px; font-size: 0.9rem; font-weight: 600; cursor: pointer; border: none; transition: all 0.2s; }
+  .btn-primary { background: var(--primary); color: white; }
+  .btn-primary:hover { background: #1e40af; }
+  .btn-primary:disabled { background: #93c5fd; cursor: not-allowed; }
+  .btn-warning { background: var(--warning); color: white; }
+  .btn-warning:hover { background: #b45309; }
+  .btn-success { background: var(--success); color: white; }
+  .btn-success:hover { background: #15803d; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+  th { background: #f1f5f9; padding: 8px 12px; text-align: left; font-weight: 600; border-bottom: 2px solid var(--border); }
+  td { padding: 8px 12px; border-bottom: 1px solid var(--border); }
+  tr:hover { background: #f8fafc; }
+  .badge { display: inline-block; padding: 1px 8px; border-radius: 10px; font-size: 0.72rem; font-weight: 600; }
+  .badge-warning { background: #fef3c7; color: #92400e; }
+  .badge-danger { background: #fee2e2; color: #991b1b; }
+  .badge-success { background: #dcfce7; color: #166534; }
+  .badge-info { background: #dbeafe; color: #1e40af; }
+
+  .result-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; padding: 14px; font-size: 0.83rem; margin-top: 14px; white-space: pre-wrap; max-height: 400px; overflow-y: auto; }
+  .result-box .success { color: var(--success); }
+  .result-box .error { color: var(--danger); }
+
+  .tab-bar { display: flex; border-bottom: 2px solid var(--border); margin-bottom: 16px; }
+  .tab { padding: 8px 18px; cursor: pointer; font-weight: 600; font-size: 0.88rem; color: var(--text-light); border-bottom: 3px solid transparent; margin-bottom: -2px; }
+  .tab.active { color: var(--primary); border-bottom-color: var(--primary); }
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  .info-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
+  .info-card { background: #f8fafc; border-radius: 8px; padding: 14px; text-align: center; }
+  .info-card .num { font-size: 1.5rem; font-weight: 700; color: var(--primary); }
+  .info-card .lbl { font-size: 0.75rem; color: var(--text-light); margin-top: 2px; }
+
+  footer { text-align: center; padding: 20px; color: var(--text-light); font-size: 0.76rem; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="container">
+    <h1>📊 院校位次数据管理后台</h1>
+    <p>长沙中考志愿系统 · 数据自动更新服务 v5</p>
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- 概览统计 -->
+  <div class="card">
+    <div class="card-title">📈 数据概览</div>
+    <div class="info-grid" id="statsOverview">
+      <div class="info-card">
+        <div class="num" id="statTotal">-</div>
+        <div class="lbl">学校总数</div>
+      </div>
+      <div class="info-card">
+        <div class="num" id="statB1">-</div>
+        <div class="lbl">第一批次</div>
+      </div>
+      <div class="info-card">
+        <div class="num" id="statB2">-</div>
+        <div class="lbl">第二批次</div>
+      </div>
+      <div class="info-card">
+        <div class="num" id="statLogs">-</div>
+        <div class="lbl">变更日志</div>
+      </div>
+    </div>
+    <button class="btn btn-primary" onclick="loadStats()" style="margin-top:8px;">🔄 刷新</button>
+  </div>
+
+  <!-- 功能标签页 -->
+  <div class="tab-bar">
+    <div class="tab active" onclick="switchTab('tab-import')">📤 文件导入</div>
+    <div class="tab" onclick="switchTab('tab-crawl')">🕷️ 自动爬取</div>
+    <div class="tab" onclick="switchTab('tab-logs')">📋 变更日志</div>
+    <div class="tab" onclick="switchTab('tab-stats')">📊 统计详情</div>
+    <div class="tab" onclick="switchTab('tab-export')">💾 导出更新</div>
+  </div>
+
+  <!-- 文件导入 -->
+  <div class="tab-content active" id="tab-import">
+    <div class="card">
+      <div class="card-title">📤 导入年度录取位次数据（文件）</div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>导入年份</label>
+          <input type="number" id="importYear" value="2025" min="2020" max="2030">
+          <div class="form-hint">当前支持导入2025年及以后的数据</div>
+        </div>
+        <div class="form-group">
+          <label>覆盖模式</label>
+          <select id="importOverwrite">
+            <option value="true">覆盖（删除同年份旧数据）</option>
+            <option value="false">增量（冲突时报错）</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>选择数据文件（支持 .csv / .xlsx / .txt）</label>
+        <input type="file" id="importFile" accept=".csv,.xlsx,.xls,.txt">
+        <div class="form-hint">文件格式：学校名称、录取位次、批次（1/2），具体列顺序不限制</div>
+      </div>
+      <button class="btn btn-primary" id="btnImport" onclick="doImport()">🚀 开始导入</button>
+      <div class="result-box" id="importResult" style="display:none;"></div>
+    </div>
+  </div>
+
+  <!-- 爬取 -->
+  <div class="tab-content" id="tab-crawl">
+    <div class="card">
+      <div class="card-title">🕷️ 自动爬取教育局官网数据</div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>目标年份</label>
+          <input type="number" id="crawlYear" value="2025" min="2020" max="2030">
+        </div>
+        <div class="form-group">
+          <label>爬取源</label>
+          <select id="crawlSource">
+            <option value="official">长沙教育局官网（正式）</option>
+            <option value="test">测试模式（模拟数据）</option>
+          </select>
+        </div>
+      </div>
+      <p style="font-size:0.83rem;color:var(--text-light);margin-bottom:14px;">
+        ⚠️ 自动爬取需每年7月中下旬录取公示开启后执行，建议设置每日02:00定时任务自动拉取。
+      </p>
+      <button class="btn btn-warning" id="btnCrawl" onclick="doCrawl()">🕷️ 启动爬取</button>
+      <div class="result-box" id="crawlResult" style="display:none;"></div>
+    </div>
+  </div>
+
+  <!-- 变更日志 -->
+  <div class="tab-content" id="tab-logs">
+    <div class="card">
+      <div class="card-title">📋 变更日志（位次大幅波动预警）</div>
+      <div class="form-grid" style="margin-bottom:14px;">
+        <div class="form-group">
+          <label>筛选年份</label>
+          <input type="number" id="logYear" value="2025" min="2020" max="2030">
+        </div>
+        <div class="form-group">
+          <label>风险等级</label>
+          <select id="logRisk">
+            <option value="">全部</option>
+            <option value="warning">🚨 一级预警（>1500名）</option>
+            <option value="hint">⚠️ 二级提示（800~1500名）</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="loadLogs()">🔍 查询日志</button>
+      <div id="logsTable" style="margin-top:14px;overflow-x:auto;"></div>
+    </div>
+  </div>
+
+  <!-- 统计详情 -->
+  <div class="tab-content" id="tab-stats">
+    <div class="card">
+      <div class="card-title">📊 统计详情（avg_rank / rank_std / K值）</div>
+      <div class="form-group">
+        <label>批次筛选</label>
+        <select id="statsBatch" onchange="loadStatsDetail()">
+          <option value="">全部</option>
+          <option value="1">第一批次</option>
+          <option value="2">第二批次</option>
+        </select>
+      </div>
+      <div id="statsTable" style="margin-top:14px;overflow-x:auto;"></div>
+    </div>
+  </div>
+
+  <!-- 导出 -->
+  <div class="tab-content" id="tab-export">
+    <div class="card">
+      <div class="card-title">💾 导出统计表（更新前端数据库）</div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>导出批次</label>
+          <select id="exportBatch">
+            <option value="">全部</option>
+            <option value="1">第一批次</option>
+            <option value="2">第二批次</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>输出文件名</label>
+          <input type="text" id="exportFile" value="schools_2026_v2.json">
+          <div class="form-hint">将保存至 data/ 目录</div>
+        </div>
+      </div>
+      <button class="btn btn-success" onclick="doExport()">💾 导出JSON</button>
+      <div class="result-box" id="exportResult" style="display:none;"></div>
+    </div>
+  </div>
+
+</div>
+
+<footer>
+  <p>长沙中考院校位次数据更新服务 · 支持文件导入 / 自动爬取 / 统计重算 / 变更预警</p>
+</footer>
+
+<script>
+const API_BASE = '';
+
+// 加载统计概览
+async function loadStats() {
+  try {
+    const [statsRes, logsRes] = await Promise.all([
+      fetch(`${API_BASE}/api/rank/stats`),
+      fetch(`${API_BASE}/api/rank/logs?limit=1`)
+    ]);
+    const stats = await statsRes.json();
+    const logs = await logsRes.json();
+    
+    const b1 = stats.stats.filter(s => s.batch === 1).length;
+    const b2 = stats.stats.filter(s => s.batch === 2).length;
+    document.getElementById('statTotal').textContent = stats.count || 0;
+    document.getElementById('statB1').textContent = b1;
+    document.getElementById('statB2').textContent = b2;
+    document.getElementById('statLogs').textContent = logs.count || 0;
+  } catch(e) {
+    console.error(e);
+  }
+}
+
+// 文件导入
+async function doImport() {
+  const year = document.getElementById('importYear').value;
+  const overwrite = document.getElementById('importOverwrite').value;
+  const fileInput = document.getElementById('importFile');
+  const file = fileInput.files[0];
+  
+  if (!file) { alert('请选择文件'); return; }
+  
+  const btn = document.getElementById('btnImport');
+  btn.disabled = true;
+  btn.textContent = '导入中...';
+  
+  const formData = new FormData();
+  formData.append('year', year);
+  formData.append('overwrite', overwrite);
+  formData.append('file', file);
+  
+  try {
+    const resp = await fetch(`${API_BASE}/api/rank/import`, { method: 'POST', body: formData });
+    const data = await resp.json();
+    const el = document.getElementById('importResult');
+    el.style.display = 'block';
+    
+    if (data.success) {
+      el.innerHTML = `<span class="success">✅ 导入成功</span>\n导入记录: ${data.imported} | 统计重算: ${data.stat_updated}所 | 跳过: ${data.skipped}\n变更日志: ${data.change_logs.length}条\n${data.warnings.length ? '\n⚠️ 警告:\n' + data.warnings.slice(0,5).join('\n') : ''}`;
+    } else {
+      el.innerHTML = `<span class="error">❌ 导入失败: ${data.error}</span>`;
+    }
+    loadStats();
+  } catch(e) {
+    document.getElementById('importResult').style.display = 'block';
+    document.getElementById('importResult').innerHTML = `<span class="error">请求失败: ${e.message}</span>`;
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '🚀 开始导入';
+  }
+}
+
+// 爬取
+async function doCrawl() {
+  const year = document.getElementById('crawlYear').value;
+  const source = document.getElementById('crawlSource').value;
+  
+  if (source === 'test') {
+    document.getElementById('crawlResult').style.display = 'block';
+    document.getElementById('crawlResult').innerHTML = '🧪 测试模式：实际爬取需要配置教育局官网URL，可使用文件导入功能';
+    return;
+  }
+  
+  const btn = document.getElementById('btnCrawl');
+  btn.disabled = true;
+  btn.textContent = '爬取中...';
+  
+  try {
+    const resp = await fetch(`${API_BASE}/api/rank/crawl`, {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({year: parseInt(year)})
+    });
+    const data = await resp.json();
+    const el = document.getElementById('crawlResult');
+    el.style.display = 'block';
+    el.innerHTML = data.success
+      ? `<span class="success">✅ 爬取完成</span>\n导入记录: ${data.imported} | 统计重算: ${data.stat_updated}`
+      : `<span class="error">❌ 爬取失败: ${data.error || 'unknown'}</span>`;
+    loadStats();
+  } catch(e) {
+    document.getElementById('crawlResult').style.display = 'block';
+    document.getElementById('crawlResult').innerHTML = `<span class="error">请求失败: ${e.message}</span>`;
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '🕷️ 启动爬取';
+  }
+}
+
+// 变更日志
+async function loadLogs() {
+  const year = document.getElementById('logYear').value;
+  const risk = document.getElementById('logRisk').value;
+  
+  const url = `${API_BASE}/api/rank/logs?year=${year}${risk ? '&risk='+risk : ''}&limit=100`;
+  const resp = await fetch(url);
+  const data = await resp.json();
+  
+  if (!data.logs || !data.logs.length) {
+    document.getElementById('logsTable').innerHTML = '<div style="padding:20px;text-align:center;color:var(--text-light);">暂无变更日志</div>';
+    return;
+  }
+  
+  let html = `<table><thead><tr>
+    <th>学校</th><th>批次</th><th>旧avg_rank</th><th>新avg_rank</th>
+    <th>位次变化</th><th>风险</th><th>年份</th>
+  </tr></thead><tbody>`;
+  for (const log of data.logs) {
+    const badge = log.risk_level === 'warning'
+      ? '<span class="badge badge-danger">🚨 一级预警</span>'
+      : log.risk_level === 'hint'
+      ? '<span class="badge badge-warning">⚠️ 二级</span>'
+      : '<span class="badge badge-success">正常</span>';
+    const change = log.rank_change > 0 ? `+${log.rank_change.toFixed(0)}` : log.rank_change.toFixed(0);
+    const changeColor = Math.abs(log.rank_change) > 1500 ? 'color:#dc2626;font-weight:700'
+      : Math.abs(log.rank_change) > 800 ? 'color:#d97706;font-weight:700' : '';
+    html += `<tr>
+      <td>${log.school_name}</td>
+      <td>${log.batch === 1 ? '一批' : '二批'}</td>
+      <td>${log.old_avg_rank ? Math.round(log.old_avg_rank) : '-'}</td>
+      <td>${Math.round(log.new_avg_rank)}</td>
+      <td style="${changeColor}">${change}</td>
+      <td>${badge}</td>
+      <td>${log.year}</td>
+    </tr>`;
+  }
+  html += '</tbody></table>';
+  document.getElementById('logsTable').innerHTML = html;
+}
+
+// 统计详情
+async function loadStatsDetail() {
+  const batch = document.getElementById('statsBatch').value;
+  const url = `${API_BASE}/api/rank/stats${batch ? '?batch='+batch : ''}`;
+  const resp = await fetch(url);
+  const data = await resp.json();
+  
+  if (!data.stats || !data.stats.length) {
+    document.getElementById('statsTable').innerHTML = '<div style="padding:20px;text-align:center;color:var(--text-light);">暂无统计数据</div>';
+    return;
+  }
+  
+  let html = `<table><thead><tr>
+    <th>学校</th><th>批次</th><th>tier</th><th>avg_rank</th><th>rank_max</th><th>rank_min</th>
+    <th>rank_std</th><th>K值</th><th>波动等级</th><th>有效年数</th><th>更新时间</th>
+  </tr></thead><tbody>`;
+  for (const s of data.stats.slice(0, 100)) {
+    const kBadge = s.k_value >= 8 ? '<span class="badge badge-danger">剧烈</span>'
+      : s.k_value >= 3 ? '<span class="badge badge-warning">中等</span>'
+      : '<span class="badge badge-success">稳定</span>';
+    html += `<tr>
+      <td>${s.school_name}</td>
+      <td>${s.batch === 1 ? '一批' : '二批'}</td>
+      <td>${s.tier || '-'}</td>
+      <td>${s.avg_rank ? Math.round(s.avg_rank) : '-'}</td>
+      <td>${s.rank_max || '-'}</td>
+      <td>${s.rank_min || '-'}</td>
+      <td>${s.rank_std || '-'}</td>
+      <td>${s.k_value || 0}</td>
+      <td>${kBadge}</td>
+      <td>${s.valid_year_count || 0}</td>
+      <td>${s.update_ts ? s.update_ts.slice(0,10) : '-'}</td>
+    </tr>`;
+  }
+  html += '</tbody></table>';
+  if (data.stats.length > 100) html += `<div style="padding:8px;font-size:0.82rem;color:var(--text-light);">显示前100条，共${data.stats.length}条</div>`;
+  document.getElementById('statsTable').innerHTML = html;
+}
+
+// 导出
+async function doExport() {
+  const batch = document.getElementById('exportBatch').value;
+  const filename = document.getElementById('exportFile').value;
+  
+  const btn = event.target;
+  btn.disabled = true;
+  
+  try {
+    const resp = await fetch(`${API_BASE}/api/rank/export`, {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({batch: batch ? parseInt(batch) : null, output_filename: filename})
+    });
+    const data = await resp.json();
+    const el = document.getElementById('exportResult');
+    el.style.display = 'block';
+    el.innerHTML = data.success
+      ? `<span class="success">✅ 导出成功</span>\n已导出 ${data.exported} 所学校统计\n文件: ${data.file}`
+      : `<span class="error">❌ 导出失败</span>`;
+  } catch(e) {
+    document.getElementById('exportResult').style.display = 'block';
+    document.getElementById('exportResult').innerHTML = `<span class="error">请求失败: ${e.message}</span>`;
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+function switchTab(id) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  event.target.classList.add('active');
+}
+
+// Init
+loadStats();
+</script>
+
+</body>
+</html>

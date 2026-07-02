@@ -1,0 +1,1154 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>长沙中考划线生志愿系统 v6 · Δ算法</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📊</text></svg>">
+<style>
+  :root {
+    --primary: #1d4ed8;
+    --primary-light: #3b82f6;
+    --success: #16a34a;
+    --success-bg: #dcfce7;
+    --warning: #d97706;
+    --warning-bg: #fef3c7;
+    --danger: #dc2626;
+    --danger-bg: #fef2f2;
+    --bg: #f8fafc;
+    --card: #ffffff;
+    --text: #1e293b;
+    --text-light: #64748b;
+    --border: #e2e8f0;
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+  }
+  .container { max-width: 960px; margin: 0 auto; padding: 0 16px 32px; }
+
+  /* Header */
+  header {
+    background: linear-gradient(135deg, #1e3a8a 0%, #1e40af 50%, #3b82f6 100%);
+    color: white;
+    padding: 28px 24px 24px;
+    border-radius: 0 0 var(--radius) var(--radius);
+    margin-bottom: 24px;
+  }
+  header .badge {
+    display: inline-block;
+    background: rgba(255,255,255,0.18);
+    border: 1px solid rgba(255,255,255,0.28);
+    border-radius: 20px;
+    padding: 2px 12px;
+    font-size: 0.75rem;
+    margin-bottom: 6px;
+  }
+  header h1 { font-size: 1.5rem; font-weight: 700; margin-bottom: 4px; }
+  header p { opacity: 0.82; font-size: 0.85rem; }
+
+  /* Banner blocks */
+  .banner {
+    border-radius: var(--radius);
+    padding: 14px 18px;
+    margin-bottom: 16px;
+    font-size: 0.85rem;
+  }
+  .banner-reform {
+    background: linear-gradient(135deg, #fff7ed, #ffedd5);
+    border: 1.5px solid #fb923c;
+    color: #9a3412;
+  }
+  .banner-reform h3 { font-size: 0.9rem; margin-bottom: 6px; color: #9a3412; }
+  .banner-reform ul { padding-left: 16px; }
+  .banner-reform li { margin-bottom: 2px; }
+
+  .banner-trap {
+    background: linear-gradient(135deg, #fef2f2, #fee2e2);
+    border: 1.5px solid #f87171;
+    color: #991b1b;
+  }
+  .banner-trap h3 { font-size: 0.9rem; margin-bottom: 6px; color: #991b1b; }
+  .banner-trap ul { padding-left: 16px; }
+  .banner-trap li { margin-bottom: 2px; }
+
+  .banner-algo {
+    background: linear-gradient(135deg, #eff6ff, #dbeafe);
+    border: 1.5px solid #93c5fd;
+    color: #1e40af;
+  }
+  .banner-algo h3 { font-size: 0.9rem; margin-bottom: 6px; }
+  .banner-algo ul { padding-left: 16px; }
+  .banner-algo li { margin-bottom: 2px; }
+
+  /* Card */
+  .card {
+    background: var(--card);
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    padding: 22px;
+    margin-bottom: 16px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  }
+.card-title .icon { font-size: 1.1rem; }
+
+  /* 使用统计栏 */
+  .stats-bar {
+    display: flex; align-items: center; justify-content: center;
+    gap: 0; background: #f0f9ff;
+    border: 1.5px solid #bae6fd; border-radius: 10px;
+    padding: 10px 0; margin-bottom: 16px;
+    font-size: 0.82rem;
+  }
+  .stat-item { flex: 1; text-align: center; }
+  .stat-num {
+    display: block; font-size: 1.4rem; font-weight: 700;
+    color: var(--primary); line-height: 1.2;
+  }
+  .stat-label { color: #64748b; font-size: 0.75rem; }
+  .stat-divider {
+    width: 1px; height: 32px; background: #bae6fd;
+  }
+
+  /* Form */
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 600px) { .form-grid { grid-template-columns: 1fr; } }
+  .form-group { margin-bottom: 12px; }
+  .form-group label {
+    display: block; font-weight: 500; margin-bottom: 4px; font-size: 0.85rem;
+  }
+  .form-group input, .form-group select, .form-group textarea {
+    width: 100%; padding: 9px 13px;
+    border: 1.5px solid var(--border); border-radius: 8px;
+    font-size: 0.95rem; background: white; color: var(--text);
+    font-family: inherit; transition: border-color 0.2s;
+  }
+  .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+    outline: none; border-color: var(--primary-light);
+  }
+  .form-group textarea { resize: vertical; min-height: 88px; font-size: 0.83rem; }
+  .form-hint { font-size: 0.74rem; color: var(--text-light); margin-top: 3px; }
+
+  .btn-primary {
+    background: var(--primary); color: white; border: none;
+    padding: 12px 24px; border-radius: 8px;
+    font-size: 0.98rem; font-weight: 600; cursor: pointer;
+    width: 100%; margin-top: 8px; transition: background 0.2s;
+  }
+  .btn-primary:hover { background: var(--primary-light); }
+  .btn-primary:disabled { background: #93c5fd; cursor: not-allowed; }
+
+  /* Results */
+  #resultPanel { display: none; }
+  #resultPanel.show { display: block; }
+
+  /* College Data Modal */
+  #collegeDataModal { display: none !important; }
+  #collegeDataModal.show { display: flex !important; }
+
+  /* Score summary */
+  .score-summary {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;
+    background: linear-gradient(135deg, #eff6ff, #dbeafe);
+    border-radius: var(--radius); padding: 18px; margin-bottom: 16px; text-align: center;
+  }
+  .score-summary .big { font-size: 1.6rem; font-weight: 700; color: var(--primary); }
+  .score-summary .lbl { font-size: 0.74rem; color: var(--text-light); }
+  .score-summary .sub { font-size: 0.72rem; color: var(--text-light); }
+
+  /* Advice */
+  .advice-box {
+    background: #fefce8; border: 1.5px solid #facc15;
+    border-radius: var(--radius); padding: 14px 18px;
+    font-size: 0.85rem; line-height: 1.85; white-space: pre-line;
+    margin-bottom: 16px;
+  }
+
+  /* Batch tabs */
+  .batch-tabs { display: flex; border-bottom: 2px solid var(--border); margin-bottom: 14px; }
+  .batch-tab {
+    padding: 9px 18px; cursor: pointer; font-weight: 600;
+    color: var(--text-light); border-bottom: 3px solid transparent;
+    margin-bottom: -2px; font-size: 0.88rem; transition: all 0.2s;
+  }
+  .batch-tab:hover { color: var(--primary); }
+  .batch-tab.active { color: var(--primary); border-bottom-color: var(--primary); }
+  .vol-badge {
+    display: inline-block; background: #f0fdf4; border: 1px solid #86efac;
+    border-radius: 4px; padding: 1px 6px; font-size: 0.7rem;
+    color: #166534; margin-left: 4px;
+  }
+
+  .batch-content { display: none; }
+  .batch-content.active { display: block; }
+
+  /* Allocation summary strip */
+  .alloc-strip {
+    display: flex; gap: 8px; margin-bottom: 14px; font-size: 0.82rem;
+  }
+  .alloc-pill {
+    padding: 4px 12px; border-radius: 20px; font-weight: 600;
+  }
+  .alloc-pill.chong { background: var(--warning-bg); color: #92400e; }
+  .alloc-pill.wen { background: var(--success-bg); color: #166534; }
+  .alloc-pill.bao { background: #dbeafe; color: #1e40af; }
+
+  /* Volunteer list (梯度志愿) */
+  .vol-list { margin-bottom: 16px; }
+  .vol-item {
+    display: flex; align-items: center; gap: 10px;
+    border: 1.5px solid var(--border); border-radius: 8px;
+    padding: 10px 14px; margin-bottom: 6px; background: white;
+    transition: border-color 0.2s;
+  }
+  .vol-item:hover { border-color: var(--primary-light); }
+  .vol-num {
+    width: 26px; height: 26px; border-radius: 50%;
+    background: var(--primary); color: white;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.78rem; font-weight: 700; flex-shrink: 0;
+  }
+  .vol-info { flex: 1; min-width: 0; }
+  .vol-name { font-weight: 600; font-size: 0.9rem; }
+  .vol-meta { font-size: 0.76rem; color: var(--text-light); margin-top: 1px; }
+  .vol-rate-toggle { cursor: pointer; }
+  .vol-rate-detail { font-size: 0.72rem; color: #666; }
+  .vol-tag {
+    font-size: 0.74rem; font-weight: 600; padding: 2px 10px;
+    border-radius: 20px; flex-shrink: 0;
+  }
+  .vol-tag.chong { background: var(--warning-bg); color: #92400e; }
+  .vol-tag.wen { background: var(--success-bg); color: #166534; }
+  .vol-tag.bao { background: #dbeafe; color: #1e40af; }
+
+  /* School detail cards */
+  .school-detail {
+    background: white; border: 1.5px solid var(--border);
+    border-radius: 8px; padding: 12px 14px; margin-bottom: 8px;
+  }
+  .school-detail .hd {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 4px;
+  }
+  .school-detail .name { font-weight: 600; font-size: 0.92rem; }
+  .school-detail .tier-badge {
+    font-size: 0.72rem; padding: 1px 8px; border-radius: 10px;
+    background: #f1f5f9; color: var(--text-light);
+  }
+  .school-detail .meta { font-size: 0.78rem; color: var(--text-light); }
+  .school-detail .prob-bar {
+    display: flex; align-items: center; gap: 8px; margin-top: 6px;
+  }
+  .prob-track {
+    flex: 1; height: 6px; background: var(--border);
+    border-radius: 3px; overflow: hidden;
+  }
+  .college-data-btn {
+    margin-left: auto;
+    font-size: 0.72rem;
+    padding: 2px 8px;
+    border-radius: 10px;
+    background: var(--primary);
+    color: #fff;
+    border: none;
+    cursor: pointer;
+    white-space: nowrap;
+    opacity: 0.85;
+    transition: opacity 0.2s;
+  }
+  .college-data-btn:hover { opacity: 1; }
+  .prob-fill {
+    height: 100%; border-radius: 3px;
+    background: var(--success);
+    transition: width 0.4s;
+  }
+  .prob-fill.warn { background: var(--warning); }
+  .prob-fill.danger { background: var(--danger); }
+  .prob-text { font-size: 0.76rem; font-weight: 600; min-width: 38px; }
+  .delta-tag {
+    font-size: 0.76rem; padding: 1px 8px; border-radius: 8px; margin-left: 6px;
+  }
+  .delta-tag.up { background: #dcfce7; color: #166534; }
+  .delta-tag.dn { background: #fee2e2; color: #991b1b; }
+  .delta-tag.neutral { background: #fef3c7; color: #92400e; }
+  .risk-tag {
+    font-size: 0.72rem; color: var(--danger); margin-left: 6px;
+  }
+
+  /* Warnings */
+  .warning-box {
+    background: var(--danger-bg); border-left: 4px solid var(--danger);
+    border-radius: 0 8px 8px 0; padding: 12px 16px;
+    font-size: 0.83rem; color: #991b1b; margin-bottom: 10px;
+  }
+  .warning-box.orange {
+    background: var(--warning-bg); border-color: var(--warning); color: #92400e;
+  }
+  .warning-box.blue {
+    background: #eff6ff; border-color: var(--primary-light); color: #1e40af;
+  }
+
+  /* Loading */
+  #loading { display: none; text-align: center; padding: 40px; color: var(--text-light); }
+  #loading.show { display: block; }
+  .spinner {
+    width: 32px; height: 32px;
+    border: 3px solid var(--border); border-top-color: var(--primary);
+    border-radius: 50%; animation: spin 0.8s linear infinite; margin: 0 auto 12px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Error */
+  .error-msg {
+    background: var(--danger-bg); border: 1.5px solid #fca5a5;
+    border-radius: 8px; padding: 10px 14px;
+    color: var(--danger); font-size: 0.85rem; margin-top: 8px; display: none;
+  }
+  .error-msg.show { display: block; }
+
+  /* Footer */
+  footer { text-align: center; padding: 20px; color: var(--text-light); font-size: 0.76rem; }
+
+  .reset-btn {
+    background: #64748b; color: white; border: none;
+    padding: 10px 20px; border-radius: 8px;
+    font-size: 0.9rem; font-weight: 600; cursor: pointer;
+    width: 100%; margin-top: 10px;
+  }
+  .reset-btn:hover { background: #475569; }
+
+  /* ========================
+     响应式适配
+     ======================== */
+
+  /* 手机端：480px 以下 */
+  @media (max-width: 480px) {
+    /* 头部 */
+    header { padding: 20px 16px 18px; }
+    header h1 { font-size: 1.15rem; }
+    header p { font-size: 0.78rem; }
+
+    /* 整体容器 */
+    .container { padding: 0 12px 24px; }
+
+    /* Banner */
+    .banner { padding: 12px 14px; font-size: 0.8rem; }
+    .banner-algo h3 { font-size: 0.85rem; }
+
+    /* 卡片 */
+    .card { padding: 16px 14px; }
+
+    /* 成绩摘要 4→2列 */
+    .score-summary {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      padding: 14px;
+    }
+    .score-summary .big { font-size: 1.3rem; }
+
+    /* 分数输入框加大，方便手机点击 */
+    .form-group input,
+    .form-group select {
+      padding: 11px 13px;
+      font-size: 1rem;
+    }
+
+    /* 建议文本 */
+    .advice-box {
+      padding: 12px 14px;
+      font-size: 0.82rem;
+    }
+
+    /* 批次 Tab */
+    .batch-tabs { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .batch-tab { padding: 9px 14px; font-size: 0.82rem; white-space: nowrap; }
+
+    /* 分配条 */
+    .alloc-strip { gap: 6px; font-size: 0.78rem; overflow-x: auto; padding-bottom: 2px; }
+    .alloc-pill { padding: 3px 10px; }
+
+    /* 志愿项 */
+    .vol-item { padding: 10px 12px; gap: 8px; }
+    .vol-name { font-size: 0.86rem; }
+    .vol-meta { font-size: 0.72rem; }
+
+    /* 学校详情 */
+    .school-detail { padding: 10px 12px; }
+    .school-detail .name { font-size: 0.87rem; }
+
+    /* 预警框 */
+    .warning-box { padding: 10px 12px; font-size: 0.8rem; }
+  }
+
+  /* 平板：481px - 768px */
+  @media (min-width: 481px) and (max-width: 768px) {
+    header h1 { font-size: 1.3rem; }
+    .container { padding: 0 20px 28px; }
+    .score-summary { grid-template-columns: repeat(2, 1fr); }
+    .form-grid { grid-template-columns: 1fr 1fr; }
+  }
+
+  /* 大屏：>1200px */
+  @media (min-width: 1200px) {
+    .container { max-width: 1100px; }
+    .score-summary { grid-template-columns: repeat(6, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="container">
+    <div class="badge">🎓 长沙中考 · Δ算法 v6 · 2026</div>
+    <h1>划线生志愿填报建议系统</h1>
+    <p>基于位次差值(Δ)算法 · 动态波动修正 · 概率量化模型</p>
+  </div>
+</header>
+
+<div class="container">
+  <!-- 算法说明 -->
+  <div class="banner banner-algo">
+    <h3>📐 Δ算法核心逻辑</h3>
+    <ul>
+      <li><strong>核心输入:</strong>仅用"不含预录指标生"的2分段表位次（用含预录版会高估500-2000名）</li>
+      <li><strong>Δ = R − S（原始）→</strong> R=学校2025实际录取位次（最差名次），S=您的位次</li>
+      <li><strong>消除跨年偏差：</strong>换算为百分位差 Δ% = (R/N − S/N) × 100（N=考生总量），解决2024/2025/2026届考生人数不同的问题</li>
+      <li><strong>冲/稳/保判定（基于Δ%）：</strong>
+        <table style="margin-top:6px;font-size:0.85em;border-collapse:collapse;">
+          <tr><th style="text-align:left;padding:2px 8px;">Δ%区间</th><th style="text-align:left;padding:2px 8px;">含义</th><th style="text-align:left;padding:2px 8px;">分类</th><th style="text-align:left;padding:2px 8px;">概率</th></tr>
+          <tr><td style="padding:2px 8px;">Δ% &gt; 3%</td><td style="padding:2px 8px;">大幅领先学校</td><td style="padding:2px 8px;">🟢 保底</td><td style="padding:2px 8px;">≈99.9%</td></tr>
+          <tr><td style="padding:2px 8px;">1% &lt; Δ% ≤ 3%</td><td style="padding:2px 8px;">略好于学校</td><td style="padding:2px 8px;">🟡 稳妥</td><td style="padding:2px 8px;">≈90%</td></tr>
+          <tr><td style="padding:2px 8px;">−1% &lt; Δ% ≤ 1%</td><td style="padding:2px 8px;">与学校基本持平</td><td style="padding:2px 8px;">🟡 稳妥</td><td style="padding:2px 8px;">60~90%</td></tr>
+          <tr><td style="padding:2px 8px;">−3% &lt; Δ% ≤ −1%</td><td style="padding:2px 8px;">略弱于学校</td><td style="padding:2px 8px;">🔴 冲刺</td><td style="padding:2px 8px;">20~40%</td></tr>
+          <tr><td style="padding:2px 8px;">Δ% ≤ −3%</td><td style="padding:2px 8px;">明显弱于学校</td><td style="padding:2px 8px;">🔴 冲刺</td><td style="padding:2px 8px;">5~25%</td></tr>
+        </table>
+      </li>
+            <li><strong>2026新规·同分比语数英（T分修正）:</strong>总分相同时，语数英三科总分（满分340，语120+数120+英100）决定排序：
+        <ul style="margin:4px 0 4px 16px;padding:0;">
+          <li>🌟 <strong>顶尖（≥272分）:</strong>等效位次前移50名，冲更好学校成功率提升</li>
+          <li>➖ <strong>中性（204~271分）:</strong>无修正，原算法不变</li>
+          <li>📉 <strong>偏弱（&lt;204分）:</strong>等效位次后移50名，更保守稳健</li>
+        </ul>
+        <div class="form-hint" style="margin-top:4px;">原理：语数英权重占总分54%，同分段内每差1分≈排名差100名；±50名偏移量经排名梯度法校准</div>
+      </li>
+      <li><strong>K值（波动系数）:</strong>K≥5的学校冲刺概率再减20分（近年录取位次波动大，志愿填报需保守）</li>
+      <li><strong>划线计划:</strong>总计划约60%是指标生，实际统招划线名额仅40%左右</li>
+      <li><strong>2026总分变化:</strong>700→630（降幅10%），等比例换算后Δ%保持一致，算法无需调整</li>
+      <li><strong>2026新增入围条件:</strong>生物、地理调整为考查等第（不计入总分），但作为高中招生入围硬性条件，D等可能无法被部分优质高中录取</li>
+      <li><strong>2026新增学校:</strong>长郡奥体城(7102)、南雅东校(0711)→一批；长郡会展(0136)、外国语小语种(0135)、综合高中试点班(7301/7312)→二批</li>
+    </ul>
+  </div>
+
+  <!-- 输入面板 -->
+  <div class="card" id="inputPanel">
+    <div class="card-title"><span class="icon">📝</span>输入中考成绩,获取精准志愿推荐</div>
+
+    <div class="form-grid">
+      <div class="form-group">
+        <label for="score">2026年中考成绩(总分630)</label>
+        <input type="number" id="score" min="300" max="630" placeholder="如 560、580、600" required>
+        <div class="form-hint">2026年总分630分,不是700分</div>
+      </div>
+      <div class="form-group">
+        <label for="grade">综合素质评价等第</label>
+        <select id="grade">
+          <option value="5A">5A(最优)</option>
+          <option value="4A1B" selected>4A1B</option>
+          <option value="3A2B">3A2B</option>
+          <option value="2A3B">2A3B</option>
+          <option value="1A4B">1A4B</option>
+          <option value="5B">5B(含D等,请特别注意)</option>
+        </select>
+        <div class="form-hint">查看成绩单,有D等则1、2批次无法录取普高</div>
+      </div>
+      <div class="form-group">
+        <label for="bioGrade">生物学业等第(2026新增)</label>
+        <select id="bioGrade">
+          <option value="">--未填写--</option>
+          <option value="A">A等(优秀)</option>
+          <option value="B">B等(良好)</option>
+          <option value="C">C等(合格)</option>
+          <option value="D">D等(不及格)</option>
+        </select>
+        <div class="form-hint">2026年新增入围条件,影响部分高中录取</div>
+      </div>
+      <div class="form-group">
+        <label for="geoGrade">地理学业等第(2026新增)</label>
+        <select id="geoGrade">
+          <option value="">--未填写--</option>
+          <option value="A">A等(优秀)</option>
+          <option value="B">B等(良好)</option>
+          <option value="C">C等(合格)</option>
+          <option value="D">D等(不及格)
+        </select>
+        <div class="form-hint">2026年新增入围条件,影响部分高中录取</div>
+      </div>
+      <div class="form-group">
+        <label for="tChinese">语数英分数(2026同分优先比)</label>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <input type="number" id="tChinese" placeholder="语文" min="0" max="150" style="width:80px;"
+                 oninput="updateTScore()">
+          <span>+</span>
+          <input type="number" id="tMath" placeholder="数学" min="0" max="150" style="width:80px;"
+                 oninput="updateTScore()">
+          <span>+</span>
+          <input type="number" id="tEnglish" placeholder="英语" min="0" max="150" style="width:80px;"
+                 oninput="updateTScore()">
+          <span>=</span>
+          <span id="tScoreDisplay" style="font-weight:bold;color:var(--primary);min-width:40px;">--</span>
+          <span>分</span>
+        </div>
+        <div class="form-hint">2026新规：同分按语数英三科总分排序，顶尖(≥272)位次前移50名，偏弱(<204)位次后移50名</div>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="rank">您的划线生位次(★强烈推荐填入)</label>
+      <input type="number" id="rank" placeholder="从官方'不含预录指标生'2分段表查得,如 8200">
+
+    </div>
+
+
+    <button class="btn-primary" id="submitBtn" onclick="doRecommend()">
+      🔍 生成志愿建议
+    </button>
+    <div class="error-msg" id="errorMsg"></div>
+  </div>
+
+  <!-- Loading -->
+  <div class="card" id="loading">
+    <div class="spinner"></div>
+    <div style="text-align:center;color:var(--text-light);font-size:0.9rem;">正在分析位次与志愿匹配方案...</div>
+  </div>
+
+  <!-- 结果面板 -->
+  <div id="resultPanel">
+
+    <!-- 成绩概览 -->
+    <div class="score-summary">
+      <div>
+        <div class="big" id="dispScore">--</div>
+        <div class="lbl">中考成绩</div>
+        <div class="sub">2026年(630分制)</div>
+      </div>
+      <div>
+        <div class="big" id="dispRank">--</div>
+        <div class="lbl">划线生位次</div>
+        <div class="sub">不含指标生</div>
+      </div>
+      <div>
+        <div class="big" id="dispGrade">--</div>
+        <div class="lbl">综合素质</div>
+        <div class="sub" id="dispGradeNote"></div>
+      </div>
+      <div>
+        <div class="big" id="dispEq">--</div>
+        <div class="lbl">等效2025分</div>
+        <div class="sub">参考往年</div>
+      </div>
+      <div>
+        <div class="big" id="dispBio">--</div>
+        <div class="lbl">生物</div>
+        <div class="sub" id="dispBioNote"></div>
+      </div>
+      <div>
+        <div class="big" id="dispGeo">--</div>
+        <div class="lbl">地理</div>
+        <div class="sub" id="dispGeoNote"></div>
+      </div>
+      <div>
+        <div class="big" id="dispTScore" style="color:var(--primary);">--</div>
+        <div class="lbl">语数英T分</div>
+        <div class="sub" id="dispTScoreNote"></div>
+      </div>
+    </div>
+
+    <!-- 文字建议 -->
+    <div class="advice-box" id="adviceBox"></div>
+
+    <!-- 滑档警告 -->
+    <div id="warningsContainer"></div>
+
+    <!-- 志愿标签 -->
+    <div class="batch-tabs">
+      <div class="batch-tab active" onclick="switchBatch('b1')" id="tab1">
+        第一批次<span class="vol-badge">6个志愿</span>
+      </div>
+      <div class="batch-tab" onclick="switchBatch('b2')" id="tab2">
+        第二批次<span class="vol-badge">12个志愿</span>
+      </div>
+    </div>
+
+    <div class="batch-content active" id="content1">
+      <div id="batch1Alloc"></div>
+      <div id="batch1Details"></div>
+    </div>
+    <div class="batch-content" id="content2">
+      <div id="batch2Alloc"></div>
+      <div id="batch2Details"></div>
+    </div>
+
+    <!-- 时间表 -->
+    <div class="card" style="margin-top:16px;background:#f8fafc;">
+      <div class="card-title"><span class="icon">📅</span>2026长沙中考关键时间表</div>
+      <div style="font-size:0.82rem;color:var(--text);display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+        <div>📌 <strong>7月1日</strong> - 3张救命表公布</div>
+        <div>📌 <strong>7月2日 20:00</strong> - 查分(可能延至7月3日上午)</div>
+        <div>📌 <strong>7月3日</strong> - 跑校签约日</div>
+        <div>📌 <strong>7月4-6日</strong> - 填志愿(以最后保存为准)</div>
+        <div>📌 <strong>7月10日</strong> - 指标生/特长生预录公示</div>
+        <div>📌 <strong>7月18日起</strong> - 第一批次分数线公布</div>
+      </div>
+    </div>
+
+    <button class="reset-btn" onclick="resetForm()">🔄 重新填写</button>
+  </div>
+
+</div>
+
+<footer>
+  <!-- 使用统计 -->
+  <div class="stats-bar" id="statsBar">
+    <div class="stat-item">
+      <span class="stat-num" id="statTotal">--</span>
+      <span class="stat-label">累计使用人数</span>
+    </div>
+    <div class="stat-divider"></div>
+    <div class="stat-item">
+      <span class="stat-num" id="statMonth">--</span>
+      <span class="stat-label">本月使用人数</span>
+    </div>
+    <div class="stat-divider"></div>
+    <div class="stat-item">
+      <span class="stat-num" id="statToday">--</span>
+      <span class="stat-label">今日访问</span>
+    </div>
+  </div>
+
+  <p>Δ算法 v6 · 数据基于2025年录取统计+2026政策变化 · 仅供参考,不作为志愿填报唯一依据</p>
+  <p>⚠️ 2026年首届新校(长郡奥体城/南雅东校)无历史数据,系统无法提供精准推荐</p>
+</footer>
+
+<script>
+// ============================================================
+// 使用统计加载
+// ============================================================
+async function loadAccessStats() {
+  try {
+    const resp = await fetch('/api/access_stats');
+    const json = await resp.json();
+    if (json.code !== 0) return;
+    const d = json.data;
+    document.getElementById('statTotal').textContent = d.total_unique_ips;
+    document.getElementById('statMonth').textContent = d.month_unique_ips;
+    const todayEntry = (d.daily_stats || []).find(function(row){ return row.access_date === d.today; });
+    document.getElementById('statToday').textContent = todayEntry ? todayEntry.cnt : '0';
+  } catch (e) {
+    document.getElementById('statTotal').textContent = '-';
+    document.getElementById('statMonth').textContent = '-';
+    document.getElementById('statToday').textContent = '-';
+  }
+}
+loadAccessStats();
+
+// ============================================================
+// 前端推荐逻辑(与后端算法一致,用于实时反馈)
+// ============================================================
+
+const RATIO = 630 / 700;  // 0.9
+
+// ============================================================
+// 数据质量提示（自动检测）
+// 梯度阈值(与后端一致)
+const THRESHOLD = {
+  chong_min: 500, chong_max: 1200,
+  wen_max: 500, wen_min: -1500,
+  bao_max: -1500, bao_strict: -3000,
+};
+
+// 配比(2026新规)
+const ALLOCATION = { b1: {冲:2,稳:3,保:1}, b2: {冲:3,稳:5,保:4} };
+
+// 梯队权重
+const TIER_W = {"四大":300,"五小":200,"中坚公办":100,"民办":0};
+
+function probChong(delta) {
+  if (delta < 500) return 5;
+  if (delta <= 800) return Math.round(45 + (800-delta)/300*20);
+  if (delta <= 1200) return Math.round(20 + (1200-delta)/400*25);
+  return 5;
+}
+
+function probWen(delta) {
+  if (delta > -500) return Math.round(92 + delta/500*6);
+  if (delta > -1500) return Math.round(98 + (delta+1500)/1000*2);
+  return 99;
+}
+
+function probBao(delta) { return delta <= -3000 ? 99.9 : 99; }
+
+// ============================================================
+// API调用
+// ============================================================
+// 自动更新T分数显示
+function updateTScore() {
+  const c = parseInt(document.getElementById('tChinese').value)  || 0;
+  const m = parseInt(document.getElementById('tMath').value)     || 0;
+  const e = parseInt(document.getElementById('tEnglish').value) || 0;
+  const total = c + m + e;
+  const display = document.getElementById('tScoreDisplay');
+  if (total > 0) {
+    display.textContent = total;
+    display.style.color = 'var(--primary)';
+  } else {
+    display.textContent = '--';
+    display.style.color = 'var(--text-light)';
+  }
+}
+
+// ============================================================
+
+async function doRecommend() {
+  const score = parseInt(document.getElementById('score').value);
+  const grade = document.getElementById('grade').value;
+  const rankInput = document.getElementById('rank').value;
+  if (!score || score < 300) { showError('请输入有效的2026年中考成绩'); return; }
+
+  const rank = rankInput ? parseInt(rankInput) : null;
+
+  document.getElementById('submitBtn').disabled = true;
+  document.getElementById('submitBtn').textContent = '分析中...';
+  document.getElementById('inputPanel').style.display = 'none';
+  document.getElementById('loading').classList.add('show');
+
+  const bioGrade = document.getElementById('bioGrade').value || null;
+  const geoGrade = document.getElementById('geoGrade').value || null;
+  const tChinese  = parseInt(document.getElementById('tChinese').value)  || 0;
+  const tMath    = parseInt(document.getElementById('tMath').value)    || 0;
+  const tEnglish = parseInt(document.getElementById('tEnglish').value) || 0;
+  const tScoreSum = (tChinese > 0 || tMath > 0 || tEnglish > 0) ? (tChinese + tMath + tEnglish) : null;
+  const payload = { year: 2026, score, grade, bio_grade: bioGrade, geo_grade: geoGrade };
+  if (tScoreSum !== null) {
+    payload.student_t_score = tScoreSum;  // v6参数名：语数英三科总分
+  }
+  if (rank) payload.user_rank = rank;
+
+  try {
+    const resp = await fetch('/api/recommend', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify(payload)
+    });
+    const data = await resp.json();
+    if (data.error) { showError(data.error + (data.fallback_rank ? `(rank=${data.fallback_rank})` : '')); return; }
+    renderResults(data);
+  } catch(e) {
+    showError('请求失败: ' + e.message);
+    document.getElementById('inputPanel').style.display = 'block';
+  } finally {
+    document.getElementById('loading').classList.remove('show');
+    document.getElementById('submitBtn').disabled = false;
+    document.getElementById('submitBtn').textContent = '🔍 生成志愿建议';
+  }
+}
+
+function renderResults(data) {
+  document.getElementById('resultPanel').classList.add('show');
+  window.scrollTo({top: 0, behavior: 'smooth'});
+
+  document.getElementById('dispScore').textContent = data.user_score_2026;
+  document.getElementById('dispRank').textContent = data.user_rank;
+  document.getElementById('dispGrade').textContent = data.user_grade;
+  document.getElementById('dispEq').textContent = data.score_2025_equiv;
+  document.getElementById('dispGradeNote').textContent = data.user_grade === '5A' ? '最优' : (data.user_grade.includes('D') ? '⚠️含D' : '良好');
+  // 2026新增生物地理等第显示
+  document.getElementById('dispBio').textContent = data.user_bio_grade || '未填';
+  const gradeMap = { 'A': '优秀', 'B': '良好', 'C': '合格', 'D': '不及格' };
+  document.getElementById('dispBioNote').textContent = data.user_bio_grade ? (gradeMap[data.user_bio_grade] || data.user_bio_grade) : '请填入';
+  document.getElementById('dispGeo').textContent = data.user_geo_grade || '未填';
+  document.getElementById('dispGeoNote').textContent = data.user_geo_grade ? (gradeMap[data.user_geo_grade] || data.user_geo_grade) : '请填入';
+  // T分数展示
+  if (data.t_score !== undefined && data.t_score !== null && data.t_score > 0) {
+    document.getElementById('dispTScore').textContent = data.t_score;
+    const tierNote = { '顶尖': '📈 同分优势', '中等': '中性', '偏弱': '📉 同分劣势' };
+    const note = tierNote[data.t_tier] || '';
+    document.getElementById('dispTScoreNote').textContent = note;
+  } else {
+    document.getElementById('dispTScore').textContent = '--';
+    document.getElementById('dispTScoreNote').textContent = '未填入';
+  }
+
+  // 警告
+  const wc = document.getElementById('warningsContainer');
+  const warns = data.recommendation.warnings || [];
+  wc.innerHTML = warns.map(w => {
+    if (w.includes('D等') || w.includes('滑档')) return `<div class="warning-box">${w}</div>`;
+    if (w.includes('公办') || w.includes('民办')) return `<div class="warning-box orange">${w}</div>`;
+    return `<div class="warning-box blue">${w}</div>`;
+  }).join('');
+
+  // 文字建议
+  document.getElementById('adviceBox').textContent = data.advice;
+
+  // 渲染两批次
+  renderBatch('batch1', data.recommendation['第一批次'], data.user_rank, data.total_pop_est);
+  renderBatch('batch2', data.recommendation['第二批次'], data.user_rank, data.total_pop_est);
+}
+
+function renderBatch(batchKey, rec, userRank, totalPop) {
+  const allocKey = batchKey === 'batch1' ? 'b1' : 'b2';
+  const alloc = rec.allocated || [];
+
+  // 直接使用后端返回的明确统计字段，不再前端计算
+  const counts = {
+    冲: rec.alloc_冲 || 0,
+    稳: rec.alloc_稳 || 0,
+    保: rec.alloc_保 || 0
+  };
+  const poolCounts = {
+    冲: rec.pool_冲 || 0,
+    稳: rec.pool_稳 || 0,
+    保: rec.pool_保 || 0
+  };
+  // 直接使用后端预渲染的HTML，完全绕过前端计算和缓存问题
+  const allocEl = document.getElementById(batchKey === 'batch1' ? 'batch1Alloc' : 'batch2Alloc');
+
+  allocEl.innerHTML = `<div class="alloc-strip"><span style="font-size:0.7rem;color:#666;">【${batchKey}】</span>${rec.alloc_strip_html || ''}</div>`;
+
+  // 梯度志愿列表
+  let volHtml = '<div class="vol-list">';
+  for (const s of alloc) {
+    const cls = s.分类;
+    const delta = s.delta;
+    const prob = s.probability;
+    const deltaStr = delta > 0 ? `+${delta}` : `${delta}`;
+    const deltaCls = delta > 0 ? 'up' : (delta < -1500 ? 'down' : 'neutral');
+    const newFlag = s.is_new_2026 ? '<span style="color:#ea580c;font-size:0.72rem;"> 🆕首届</span>' : '';
+const newSchoolWarn = s.is_new_school ? '<span style="color:#dc2626;font-size:0.68rem;background:#fee2e2;padding:1px 5px;border-radius:8px;margin-left:4px;">⚠️新校预估</span>' : '';
+const newSchoolFormula = s.rank_formula ? `<span style="color:#666;font-size:0.65rem;display:block;">${s.rank_formula}</span>` : '';
+    // 升学率格式化：统一转为小数格式显示（值>1说明原是百分数，直接显示；值<1说明是小数，*100显示）
+    const _fmtRate = (v) => v != null ? (v > 1 ? v.toFixed(1)+'%' : (v*100).toFixed(1)+'%') : null;
+    const tekongDisplay = _fmtRate(s.特控率);
+    const yibenDisplay = _fmtRate(s.一本率);
+    const rateTag = tekongDisplay ? `<span style="color:var(--success);font-weight:600;margin-left:4px;font-size:0.72rem;">📈${tekongDisplay}</span>` : '';
+    const rateDetailTag = tekongDisplay ? ` | 📈特控率${tekongDisplay}${yibenDisplay && yibenDisplay !== tekongDisplay ? ` | 一本率${yibenDisplay}` : ''}` : '';
+    volHtml += `<div class="vol-item">
+      <div class="vol-num">${s.志愿序号}</div>
+      <div class="vol-info">
+        <div class="vol-name">${s.学校名称}${newFlag}${newSchoolWarn}${rateTag}</div>
+        <div class="vol-meta">${s.班型} | 概率≈${prob}% | Δ=${deltaStr}名${s.划线计划 ? ' | 划线'+s.划线计划+'人' : ''}${tekongDisplay ? ' | 📈特控率'+tekongDisplay + (yibenDisplay && yibenDisplay !== tekongDisplay ? ' 一本率'+yibenDisplay : '') : ''}</div>
+      </div>
+      <div class="vol-tag ${cls}">${cls === '冲' ? '🚀冲' : cls === '稳' ? '✅稳' : '🛡️保'}</div>
+    </div>`;
+  }
+  volHtml += '</div>';
+  allocEl.innerHTML += volHtml;
+
+  // 详细卡片
+  const detailsEl = document.getElementById(batchKey === 'batch1' ? 'batch1Details' : 'batch2Details');
+  const cats = ['冲','稳','保'];
+  let detailHtml = '';
+  for (const cat of cats) {
+    const schools = (rec[cat] || []).filter(s => !alloc.find(a => a.学校名称 === s.学校名称 && a.班型 === s.班型));
+    if (!schools.length) continue;
+    const catLabel = cat === '冲' ? '🚀 冲' : cat === '稳' ? '✅ 稳' : '🛡️ 保';
+    const catColor = cat === '冲' ? 'var(--warning)' : cat === '稳' ? 'var(--success)' : 'var(--primary)';
+    detailHtml += `<div style="margin-bottom:16px;">
+      <div style="font-size:0.82rem;font-weight:600;margin-bottom:8px;color:${catColor};">${catLabel}(共${schools.length}所,超出志愿数的备选)</div>`;
+    for (const s of schools.slice(0, 8)) {
+      const delta = s.delta;
+      const prob = s.probability;
+      const deltaStr = delta > 0 ? `+${delta}` : `${delta}`;
+      const deltaCls = delta > 0 ? 'up' : (delta < -1500 ? 'dn' : 'neutral');
+      const fillClass = prob >= 80 ? '' : (prob >= 50 ? 'warn' : 'danger');
+      const tierBadge = s.tier ? `<span class="tier-badge">${s.tier}</span>` : '';
+      const newFlag = s.is_new_2026 ? '<span style="color:#ea580c;font-size:0.72rem;"> 🆕首届</span>' : '';
+      const rank2026 = s.最低录取成绩_2026_equiv ? `${s.最低录取成绩_2026_equiv}分` : '无数据';
+      const planStr = s.划线计划 ? `划线${s.划线计划}人` : (s.计划总数 ? `总计划${s.计划总数}人` : '');
+      const riskTag = s.风险标注 ? `<span class="risk-tag">⚠️${s.风险标注}</span>` : '';
+      // 升学率格式化：统一转为小数格式显示（值>1说明原是百分数，直接显示；值<1说明是小数，*100显示）
+      const _fmtRate = (v) => v != null ? (v > 1 ? v.toFixed(1)+'%' : (v*100).toFixed(1)+'%') : null;
+      const tekongDisplay = _fmtRate(s.特控率);
+      const yibenDisplay = _fmtRate(s.一本率);
+      const rateTagHtml = tekongDisplay ? `<span style="color:#fff;background:var(--success);font-size:0.68rem;padding:1px 6px;border-radius:10px;margin-left:6px;font-weight:600;">📈${tekongDisplay}</span>` : '';
+      detailHtml += `<div class="school-detail">
+        <div class="hd">
+          <div class="name">${s.学校名称}${newFlag} ${tierBadge}${rateTagHtml}</div>
+        </div>
+        <div class="meta" style="font-size:0.8rem;">${s.学校名称}${newFlag} | ${s.班型} | 概率${prob}%${tekongDisplay ? ' <span style="color:var(--success);font-weight:600;">📈'+tekongDisplay+'</span>' : ''} | Δ=${deltaStr}名</div>
+        <div class="prob-bar">
+          <div class="prob-track"><div class="prob-fill ${fillClass}" style="width:${prob}%"></div></div>
+          <div class="prob-text" style="color:${prob>=80?'var(--success)':prob>=50?'var(--warning)':'var(--danger)'}">${prob}%</div>
+          <span class="delta-tag ${deltaCls}">Δ=${deltaStr}</span>
+          ${riskTag}
+          <button class="college-data-btn" onclick="showCollegeData('${s.学校名称}', event)" title="查看升学率">📊 升学率</button>
+        </div>
+      </div>`;
+    }
+    detailHtml += '</div>';
+  }
+  detailsEl.innerHTML = detailHtml || '<div style="text-align:center;padding:20px;color:var(--text-light);font-size:0.85rem;">暂无备选学校</div>';
+}
+
+function switchBatch(batch) {
+  document.querySelectorAll('.batch-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.batch-content').forEach(c => c.classList.remove('active'));
+  if (batch === 'b1') {
+    document.getElementById('tab1').classList.add('active');
+    document.getElementById('content1').classList.add('active');
+  } else {
+    document.getElementById('tab2').classList.add('active');
+    document.getElementById('content2').classList.add('active');
+  }
+}
+
+function showError(msg) {
+  const el = document.getElementById('errorMsg');
+  el.textContent = msg; el.classList.add('show');
+  document.getElementById('inputPanel').style.display = 'block';
+  document.getElementById('loading').classList.remove('show');
+}
+
+function resetForm() {
+  document.getElementById('resultPanel').classList.remove('show');
+  document.getElementById('inputPanel').style.display = 'block';
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+// ============================================================
+// 升学率弹窗
+// ============================================================
+async function showCollegeData(schoolName, event) {
+  event.stopPropagation();
+  const modal = document.getElementById('collegeDataModal');
+  const content = document.getElementById('collegeDataContent');
+  modal.classList.add('show');
+  content.innerHTML = '<div style="text-align:center;padding:40px;color:var(--text-light);">加载中...</div>';
+  
+  try {
+    const resp = await fetch(`/api/college_data/${encodeURIComponent(schoolName)}`);
+    const json = await resp.json();
+    if (json.code !== 0) throw new Error(json.msg || '请求失败');
+    renderCollegeData(schoolName, json.data, content);
+  } catch (e) {
+    content.innerHTML = `<div style="text-align:center;padding:40px;color:var(--danger);">加载失败: ${e.message}</div>`;
+  }
+}
+
+function renderCollegeData(schoolName, data, container) {
+  // 兼容新旧两种响应格式: 旧(data.data), 新(data.years)
+  const yearObj = data.years || data.data || {};
+  if (!yearObj || Object.keys(yearObj).length === 0) {
+    container.innerHTML = `<div style="text-align:center;padding:40px;color:var(--text-light);">暂无升学率数据<br><button onclick="triggerCrawl('${schoolName}')" style="margin-top:12px;padding:6px 16px;background:var(--primary);color:#fff;border:none;border-radius:6px;cursor:pointer;">立即采集</button></div>`;
+    return;
+  }
+
+  const years = Object.keys(yearObj).sort().reverse();
+  const displayName = data.school_name || schoolName;
+  let html = `<div style="padding:0 0 8px 0;border-bottom:1px solid var(--border);margin-bottom:16px;">
+    <div style="font-size:1rem;font-weight:600;margin-bottom:4px;">${displayName}</div>
+    <div style="font-size:0.78rem;color:var(--text-light);">高考升学率 · 数据仅供参考</div>
+  </div>`;
+
+  // 年份切换
+  html += `<div style="display:flex;gap:6px;margin-bottom:16px;flex-wrap:wrap;">`;
+  years.forEach((y, i) => {
+    const v = yearObj[y];
+    const status = v && v.verification ? v.verification.status : '';
+    const statusIcon = status === 'confirmed' ? '✅' : status === 'contradictory' ? '❌' : status === 'pending' ? '⏳' : '⚪';
+    const activeCls = i === 0 ? 'active' : '';
+    html += `<button class="year-tab ${activeCls}" onclick="switchYearTab(this, '${y}')" data-year="${y}">${y}届 ${statusIcon}</button>`;
+  });
+  html += `</div>`;
+
+  // 趋势图（如果有多年数据）
+  if (data.trend && (data.trend.yiben.length > 1 || data.trend.tekong.length > 1)) {
+    html += renderTrendChart(data.trend);
+  }
+
+  // 数据表格
+  years.forEach((y, i) => {
+    const yearData = yearObj[y];
+    const display = i === 0 ? 'block' : 'none';
+    html += `<div class="year-content" id="year-${y}" style="display:${display};">`;
+    
+    if (!yearData) {
+      html += '<div style="color:var(--text-light);text-align:center;padding:20px;">暂无数据</div>';
+    } else {
+      // 可信度信息
+      if (yearData.verification) {
+        const v = yearData.verification;
+        const confPct = Math.round((v.confidence || 0) * 100);
+        const confColor = confPct >= 70 ? 'var(--success)' : confPct >= 40 ? 'var(--warning)' : 'var(--danger)';
+        html += `<div style="margin-bottom:12px;padding:8px 10px;background:#f8fafc;border-radius:6px;font-size:0.78rem;">
+          <span style="color:var(--text-light);">数据可信度：</span>
+          <span style="font-weight:600;color:${confColor}">${confPct}%</span>
+          ${v.sources_checked && v.sources_checked.length ? `<span style="margin-left:10px;color:var(--text-light);">来源：${v.sources_checked.join(', ')}</span>` : ''}
+          ${v.std_yiben !== null ? `<span style="margin-left:10px;color:var(--text-light);">一本率标准差：${v.std_yiben}%</span>` : ''}
+        </div>`;
+      }
+
+      // 普通班数据
+      if (yearData.normal_class && (yearData.normal_class.yiben_rate || yearData.normal_class.tekong_rate)) {
+        html += renderRateCard('🏫 普通班', yearData.normal_class);
+      }
+      // 学校整体数据
+      if (yearData.school_wide && (yearData.school_wide.yiben_rate || yearData.school_wide.tekong_rate)) {
+        html += renderRateCard('📊 学校整体', yearData.school_wide);
+      }
+      // 如果只有共识数据
+      if (!yearData.normal_class && !yearData.school_wide && yearData.verification && yearData.verification.consensus_yiben) {
+        html += `<div style="margin-bottom:12px;padding:12px;background:#f0fdf4;border-radius:8px;text-align:center;">
+          <div style="font-size:0.8rem;color:var(--text-light);margin-bottom:8px;">综合数据（多源验证）</div>
+          <div style="font-size:1.5rem;font-weight:700;color:var(--success);">${yearData.verification.consensus_yiben}%</div>
+          <div style="font-size:0.78rem;color:var(--text-light);">一本上线率</div>
+          ${yearData.verification.consensus_tekong ? `<div style="margin-top:6px;font-size:1.2rem;font-weight:600;color:var(--primary);">${yearData.verification.consensus_tekong}%</div><div style="font-size:0.78rem;color:var(--text-light);">特控上线率</div>` : ''}
+        </div>`;
+      }
+
+      // 所有来源
+      if (yearData.all_sources && yearData.all_sources.length > 1) {
+        html += `<details style="margin-top:12px;"><summary style="cursor:pointer;font-size:0.8rem;color:var(--text-light);">查看${yearData.all_sources.length}个来源的原始数据</summary>
+          <div style="margin-top:8px;">`;
+        yearData.all_sources.forEach(src => {
+          html += `<div style="padding:6px 8px;background:#f8fafc;border-radius:4px;margin-bottom:4px;font-size:0.78rem;">
+            <span style="color:var(--primary);font-weight:500;">[${src.source || '未知'}]</span>
+            ${src.yiben_rate ? `一本率: <b>${src.yiben_rate}%</b>` : ''}
+            ${src.tekong_rate ? `特控率: <b>${src.tekong_rate}%</b>` : ''}
+            ${src.gaokao_count ? `参考人数: ${src.gaokao_count}` : ''}
+            ${src.top_school_count ? `600分+: ${src.top_school_count}` : ''}
+          </div>`;
+        });
+        html += `</div></details>`;
+      }
+    }
+    html += `</div>`;
+  });
+
+  container.innerHTML = html;
+}
+
+function renderRateCard(label, d) {
+  return `<div style="margin-bottom:12px;padding:12px;background:#f0fdf4;border-radius:8px;">
+    <div style="font-size:0.82rem;font-weight:600;margin-bottom:8px;">${label}</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+      ${d.yiben_rate !== null ? `<div style="text-align:center;"><div style="font-size:1.4rem;font-weight:700;color:var(--success);">${d.yiben_rate}%</div><div style="font-size:0.72rem;color:var(--text-light);">一本上线率</div></div>` : ''}
+      ${d.tekong_rate !== null ? `<div style="text-align:center;"><div style="font-size:1.4rem;font-weight:700;color:var(--primary);">${d.tekong_rate}%</div><div style="font-size:0.72rem;color:var(--text-light);">特控上线率</div></div>` : ''}
+      ${d.gaokao_count !== null ? `<div style="text-align:center;"><div style="font-size:1.1rem;font-weight:600;color:var(--text);">${d.gaokao_count}</div><div style="font-size:0.72rem;color:var(--text-light);">参考人数</div></div>` : ''}
+      ${d.top_school_count !== null ? `<div style="text-align:center;"><div style="font-size:1.1rem;font-weight:600;color:var(--warning);">${d.top_school_count}</div><div style="font-size:0.72rem;color:var(--text-light);">600分+</div></div>` : ''}
+    </div>
+    ${d.remarks ? `<div style="margin-top:6px;font-size:0.75rem;color:var(--warning);">备注：${d.remarks}</div>` : ''}
+  </div>`;
+}
+
+function renderTrendChart(trend) {
+  const yiben = trend.yiben || [];
+  const tekong = trend.tekong || [];
+  if (yiben.length < 2 && tekong.length < 2) return '';
+
+  const allYears = [...new Set([...yiben.map(x=>x.year), ...tekong.map(x=>x.year)])].sort();
+  const maxRate = 100;
+  const chartH = 120;
+
+  let yibenPoints = yiben.map(d => ({year: d.year, rate: d.rate})).sort((a,b)=>a.year-b.year);
+  let tekongPoints = tekong.map(d => ({year: d.year, rate: d.rate})).sort((a,b)=>a.year-b.year);
+
+  const w = 100; // percent width
+  const toX = year => ((year - allYears[0]) / (allYears[allYears.length-1] - allYears[0] || 1)) * w;
+  const toY = rate => chartH - (rate / maxRate * chartH);
+
+  const yibenPath = yibenPoints.map((p,i) => `${i===0?'M':'L'}${toX(p.year)},${toY(p.rate)}`).join(' ');
+  const tekongPath = tekongPoints.map((p,i) => `${i===0?'M':'L'}${toX(p.year)},${toY(p.rate)}`).join(' ');
+
+  let dots = '';
+  yibenPoints.forEach(p => { dots += `<circle cx="${toX(p.year)}" cy="${toY(p.rate)}" r="2.5" fill="var(--success)"/><text x="${toX(p.year)}" y="${toY(p.rate)-5}" font-size="7" text-anchor="middle" fill="var(--success)">${p.rate}%</text>`; });
+  tekongPoints.forEach(p => { dots += `<circle cx="${toX(p.year)}" cy="${toY(p.rate)}" r="2.5" fill="var(--primary)"/><text x="${toX(p.year)}" y="${toY(p.rate)-5}" font-size="7" text-anchor="middle" fill="var(--primary)">${p.rate}%</text>`; });
+
+  return `<div style="margin-bottom:16px;padding:10px;background:#fafafa;border-radius:8px;">
+    <div style="font-size:0.78rem;color:var(--text-light);margin-bottom:8px;">📈 升学率趋势（近年）</div>
+    <svg viewBox="0 0 ${w} ${chartH + 15}" style="width:100%;height:${chartH}px;">
+      <line x1="0" y1="0" x2="0" y2="${chartH}" stroke="#e2e8f0" stroke-width="0.5"/>
+      <line x1="0" y1="${chartH}" x2="${w}" y2="${chartH}" stroke="#e2e8f0" stroke-width="0.5"/>
+      ${yibenPath ? `<path d="${yibenPath}" fill="none" stroke="var(--success)" stroke-width="1.5" stroke-linecap="round"/>` : ''}
+      ${tekongPath ? `<path d="${tekongPath}" fill="none" stroke="var(--primary)" stroke-width="1.5" stroke-linecap="round"/>` : ''}
+      ${dots}
+      ${allYears.map((y,i) => `<text x="${toX(y)}" y="${chartH + 12}" font-size="7" text-anchor="middle" fill="#94a3b8">${y}</text>`).join('')}
+    </svg>
+    <div style="display:flex;gap:12px;margin-top:4px;font-size:0.72rem;">
+      <span style="color:var(--success);">● 一本率</span>
+      <span style="color:var(--primary);">● 特控率</span>
+    </div>
+  </div>`;
+}
+
+function switchYearTab(btn, year) {
+  document.querySelectorAll('.year-tab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.year-content').forEach(c => c.style.display = 'none');
+  document.getElementById('year-' + year).style.display = 'block';
+}
+
+function closeCollegeModal() {
+  document.getElementById('collegeDataModal').classList.remove('show');
+}
+
+async function triggerCrawl(schoolName) {
+  if (!confirm(`确定要对「${schoolName}」发起数据采集吗？`)) return;
+  try {
+    const resp = await fetch('/api/college_data/crawl', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({schools: [schoolName], years: [2023,2024,2025,2026], force_refresh: true})
+    });
+    const json = await resp.json();
+    if (json.code === 0) {
+      alert('采集完成，请重新点击查看');
+      showCollegeData(schoolName, {stopPropagation: ()=>{}});
+    } else {
+      alert('采集失败: ' + (json.msg || '未知错误'));
+    }
+  } catch(e) {
+    alert('请求失败: ' + e.message);
+  }
+}
+
+// 点击弹窗背景关闭
+document.addEventListener('click', function(e) {
+  const modal = document.getElementById('collegeDataModal');
+  if (e.target === modal) closeCollegeModal();
+});
+</script>
+
+<!-- 升学率详情弹窗 -->
+<div id="collegeDataModal" style="
+  display:none; position:fixed; top:0; left:0; right:0; bottom:0;
+  background:rgba(0,0,0,0.5); z-index:9999;
+  align-items:center; justify-content:center;
+  backdrop-filter:blur(2px);
+" onclick="if(event.target===this)closeCollegeModal()">
+  <div style="
+    background:#fff; border-radius:12px; width:min(560px,95vw); max-height:85vh;
+    overflow:hidden; display:flex; flex-direction:column;
+    box-shadow:0 20px 60px rgba(0,0,0,0.25);
+  ">
+    <div style="
+      display:flex; align-items:center; justify-content:space-between;
+      padding:14px 16px; border-bottom:1px solid var(--border);
+      background:var(--primary); color:#fff;
+    ">
+      <span style="font-weight:600;font-size:0.95rem;">📊 升学率数据详情</span>
+      <button onclick="closeCollegeModal()" style="
+        background:none; border:none; color:#fff; font-size:1.2rem;
+        cursor:pointer; padding:0; line-height:1;
+      ">✕</button>
+    </div>
+    <div id="collegeDataContent" style="padding:16px;overflow-y:auto;flex:1;font-size:0.88rem;">
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

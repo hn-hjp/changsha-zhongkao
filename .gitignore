@@ -1,0 +1,44 @@
+# 数据和日志
+data/
+logs/
+*.db
+*.pid
+*.log
+nohup.out
+
+# Python缓存
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+*.egg
+
+# 虚拟环境
+venv/
+.venv/
+*.venv/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# 系统文件
+.DS_Store
+Thumbs.db
+
+# 测试文件（保留test_algorithm.py和test_full.py作为参考）
+src/test_*.py
+src/full_test.py
+src/process_data*.py
+src/crawl_enhanced.py
+src/crawl_phase2.py
+src/monitor_2026.py
+src/update_rank_ref.py
+src/merge_grade.py
+src/enrich_schools_2026.py
+
+# 备份文件
+*.broken
+*.bak
