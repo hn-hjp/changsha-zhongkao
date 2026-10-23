@@ -8,6 +8,7 @@
 
 import asyncio
 import json
+import os
 import re
 from datetime import datetime, timedelta
 from typing import List, Dict, Optional, Any, Set
@@ -120,7 +121,8 @@ class CrawlerManager:
                     tasks.append(self._crawl_one(school, year, class_type, force_refresh))
         
         # 并发执行（限制并发数）
-        semaphore = asyncio.Semaphore(5)  # 最多5个并发
+        concurrency = int(os.environ.get("CRAWL_CONCURRENCY", "5"))
+        semaphore = asyncio.Semaphore(concurrency)  # 并发数可通过环境变量调整
         
         async def bounded_crawl(task):
             async with semaphore:

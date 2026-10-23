@@ -301,23 +301,15 @@ class OpenClawMCPClient:
         """
         执行搜索，返回结果列表
         每条结果: {"title": ..., "snippet": ..., "link": ..., "source": ...}
+
+        2026-10-22 起：当前 OpenClaw 版本已移除 `mcp call` 子命令，
+        每次调用白等 ~3s 后必然失败并回退，徒增 840 任务 × 10 模板的耗时，
+        因此直接使用内置的公开搜索引擎客户端（360移动版/头条/搜狗移动版）。
         """
         try:
-            cmd = [
-                "openclaw", "mcp", "call", self.tool_name,
-                json.dumps({"query": query, "count": count})
-            ]
-            result = subprocess.run(
-                cmd, capture_output=True, text=True, timeout=self.timeout
-            )
-            if result.returncode != 0:
-                return []
-            data = json.loads(result.stdout)
-            results = data.get("results", [])
-            if isinstance(results, list):
-                return results
-            return []
-        except (subprocess.TimeoutExpired, json.JSONDecodeError, FileNotFoundError) as e:
+            from .web_search_client import search as fallback_search
+            return fallback_search(query, count=count)
+        except Exception:
             return []
     
     async def async_search(self, query: str, count: int = 8) -> List[Dict]:
